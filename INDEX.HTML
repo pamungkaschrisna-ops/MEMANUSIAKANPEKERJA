@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Kinerja UMKM</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN for charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+    </style>
+</head>
+<body class="flex min-h-screen">
+
+    <!-- Sidebar -->
+    <aside class="w-64 bg-gray-900 text-white p-6 shadow-lg fixed h-full z-10 hidden md:block">
+        <div class="flex items-center mb-10">
+            <i class="fas fa-lightbulb text-2xl text-yellow-400 mr-2"></i>
+            <h1 class="text-xl font-bold">Insight AI UMKM</h1>
+        </div>
+        <nav>
+            <ul>
+                <li class="mb-4">
+                    <a href="#" class="flex items-center px-4 py-2 rounded-lg bg-gray-800 text-yellow-400">
+                        <i class="fas fa-chart-line mr-3"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="mb-4">
+                    <a href="#" class="flex items-center px-4 py-2 rounded-lg hover:bg-gray-700">
+                        <i class="fas fa-users mr-3"></i>
+                        <span>Karyawan</span>
+                    </a>
+                </li>
+                <li class="mb-4">
+                    <a href="#" class="flex items-center px-4 py-2 rounded-lg hover:bg-gray-700">
+                        <i class="fas fa-clipboard-list mr-3"></i>
+                        <span>Work Order</span>
+                    </a>
+                </li>
+                <li class="mb-4">
+                    <a href="#" class="flex items-center px-4 py-2 rounded-lg hover:bg-gray-700">
+                        <i class="fas fa-cogs mr-3"></i>
+                        <span>Pengaturan</span>
+                    </a>
+                </li>
+                <li class="mb-4">
+                    <a href="#" class="flex items-center px-4 py-2 rounded-lg hover:bg-gray-700">
+                        <i class="fas fa-robot mr-3"></i>
+                        <span>Rekomendasi</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-8 md:ml-64">
+        <header class="flex flex-col sm:flex-row justify-between items-center mb-8">
+            <div class="flex items-center">
+                <h2 class="text-3xl font-bold text-gray-800">Dashboard AI Karyawan</h2>
+            </div>
+            <div class="mt-4 sm:mt-0 flex items-center space-x-4">
+                <span class="text-gray-500 text-sm md:text-base">Minggu, 18-24 Mar 2024</span>
+                <div class="relative">
+                    <input type="text" placeholder="Search..." class="pl-10 pr-4 py-2 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                    <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                </div>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Workload Insight Card -->
+            <div class="md:col-span-2 bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-lg font-semibold text-gray-700 mb-4">Grafik Beban Kerja Mingguan: Distribusi Tugas & Produktivitas</h3>
+                <p class="text-sm text-gray-500 mb-4">Tujuan: Memberikan visualisasi jelas tentang beban kerja tim per hari. Ini membantu manajer mengidentifikasi tren *overwork* atau *idle time* untuk alokasi tugas yang lebih merata.</p>
+                <canvas id="workloadChart"></canvas>
+            </div>
+
+            <!-- AI Recommendations Card -->
+            <div class="md:col-span-1 bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-lg font-semibold text-gray-700 mb-4">Rekomendasi Otomatis: Aksi Cerdas untuk Performa</h3>
+                <p class="text-sm text-gray-500 mb-4">Tujuan: Mengubah data menjadi saran yang dapat ditindaklanjuti. Ini membantu manajer mengambil keputusan proaktif untuk mencegah kelelahan karyawan atau meningkatkan kinerja yang kurang optimal.</p>
+                <div id="recommendations-container" class="space-y-4">
+                    <!-- Recommendations will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Employee Performance Table -->
+        <div class="mt-6 bg-white rounded-xl shadow-md p-6">
+            <h3 class="text-lg font-semibold text-gray-700 mb-4">Rangkuman Performa Karyawan: Mengukur Kontribusi Nyata</h3>
+            <p class="text-sm text-gray-500 mb-4">Tujuan: Memberikan data kuantitatif yang objektif untuk setiap karyawan. Ini membantu evaluasi kinerja yang adil dan transparan, membedakan pekerja keras dari yang kurang produktif.</p>
+            <div class="overflow-x-auto">
+                <table class="min-w-full leading-normal">
+                    <thead>
+                        <tr>
+                            <th class="px-5 py-3 border-b-2 border-gray-200 bg-gray-100 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider rounded-tl-lg">
+                                Nama Karyawan
+                            </th>
+                            <th class="px-5 py-3 border-b-2 border-gray-200 bg-gray-100 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                                Work Order Selesai
+                            </th>
+                            <th class="px-5 py-3 border-b-2 border-gray-200 bg-gray-100 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                                Rata-rata Waktu/Tugas
+                            </th>
+                            <th class="px-5 py-3 border-b-2 border-gray-200 bg-gray-100 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider rounded-tr-lg">
+                                Status
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody id="employees-table">
+                        <!-- Employee data will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Data for the workload chart
+        const workloadData = {
+            labels: ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'],
+            datasets: [{
+                label: 'Persentase Beban Kerja',
+                backgroundColor: [
+                    '#4ade80', // green
+                    '#f87171', // red (overworked)
+                    '#facc15', // yellow
+                    '#4ade80', // green
+                    '#60a5fa', // blue
+                    '#60a5fa', // blue
+                ],
+                data: [50, 90, 60, 75, 60, 50],
+            }]
+        };
+
+        const config = {
+            type: 'bar',
+            data: workloadData,
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: false,
+                    },
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        title: {
+                            display: true,
+                            text: 'Persentase (%)'
+                        }
+                    }
+                }
+            }
+        };
+
+        // Initialize the chart
+        var workloadChart = new Chart(
+            document.getElementById('workloadChart'),
+            config
+        );
+
+        // Employee performance data
+        const employees = [
+            { name: 'Budi Santoso', workOrders: 25, avgTime: 2.5, status: 'good' },
+            { name: 'Siti Amanah', workOrders: 18, avgTime: 3.1, status: 'good' },
+            { name: 'Joko Susilo', workOrders: 12, avgTime: 4.0, status: 'underperforming' },
+            { name: 'Dewi Cahaya', workOrders: 20, avgTime: 2.8, status: 'good' },
+        ];
+
+        // Populate the employees table
+        const tableBody = document.getElementById('employees-table');
+        employees.forEach(employee => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td class="px-5 py-5 border-b border-gray-200 bg-white text-sm">
+                    <p class="text-gray-900 whitespace-no-wrap">${employee.name}</p>
+                </td>
+                <td class="px-5 py-5 border-b border-gray-200 bg-white text-sm">
+                    <p class="text-gray-900 whitespace-no-wrap">${employee.workOrders}</p>
+                </td>
+                <td class="px-5 py-5 border-b border-gray-200 bg-white text-sm">
+                    <p class="text-gray-900 whitespace-no-wrap">${employee.avgTime} jam</p>
+                </td>
+                <td class="px-5 py-5 border-b border-gray-200 bg-white text-sm">
+                    <span class="relative inline-block px-3 py-1 font-semibold leading-tight rounded-full ${employee.status === 'good' ? 'bg-green-200 text-green-900' : 'bg-red-200 text-red-900'}">
+                        <span aria-hidden="true" class="absolute inset-0 opacity-50 rounded-full"></span>
+                        <span class="relative">${employee.status === 'good' ? 'Baik' : 'Kurang'}</span>
+                    </span>
+                </td>
+            `;
+            tableBody.appendChild(row);
+        });
+
+        // Recommendations data
+        const recommendations = [
+            { type: 'overwork', employee: 'Budi Santoso', message: 'terdeteksi overworked minggu ini. Saran: Alihkan 5 tugas ke Joko Susilo.', icon: 'fas fa-exclamation-triangle', color: 'bg-red-50' },
+            { type: 'underperformance', employee: 'Joko Susilo', message: 'terdeteksi underperforming. Saran: Ikuti pelatihan "Waktu Efektif".', icon: 'fas fa-chart-line-down', color: 'bg-yellow-50' },
+        ];
+
+        // Populate recommendations section
+        const recContainer = document.getElementById('recommendations-container');
+        recommendations.forEach(rec => {
+            const recDiv = document.createElement('div');
+            recDiv.className = `p-4 rounded-lg shadow-sm border border-gray-200 ${rec.color}`;
+            recDiv.innerHTML = `
+                <div class="flex items-start">
+                    <i class="${rec.icon} text-lg ${rec.type === 'overwork' ? 'text-red-500' : 'text-yellow-500'} mr-3"></i>
+                    <div>
+                        <p class="font-medium text-gray-800">
+                            <span class="font-bold">${rec.type === 'overwork' ? 'PERHATIAN' : 'KINERJA'}:</span> ${rec.employee}
+                        </p>
+                        <p class="text-sm text-gray-600 mt-1">${rec.message}</p>
+                    </div>
+                </div>
+            `;
+            recContainer.appendChild(recDiv);
+        });
+    </script>
+</body>
+</html>
